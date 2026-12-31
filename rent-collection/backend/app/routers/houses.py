@@ -4,6 +4,7 @@ from app.database import get_db
 from app.core.dependencies import get_current_landlord
 from app.models.house import House
 from app.models.property import Property
+from app.models.tenant import Tenant
 from app.schemas.house import HouseCreate, HouseFloorUpdate, HousePublic
 
 router = APIRouter()
@@ -29,3 +30,22 @@ def update_house_floor(house_id: int, data: HouseFloorUpdate, db: Session = Depe
     db.commit()
     db.refresh(item)
     return item
+
+@router.delete("/{house_id}", status_code=204)
+def delete_house(house_id: int, db: Session = Depends(get_db), landlord=Depends(get_current_landlord)):
+    item = db.query(House).filter(
+        House.id == house_id,
+        House.landlord_id == landlord.id,
+    ).first()
+    if not item:
+        raise HTTPException(404, "House not found")
+
+    has_tenants = db.query(Tenant.id).filter(Tenant.house_id == house_id).first()
+    if item.is_occupied or has_tenants:
+        raise HTTPException(
+            409,
+            "This house has tenant records and cannot be deleted. Deactivate or move its tenant first.",
+        )
+
+    db.delete(item)
+    db.commit()
