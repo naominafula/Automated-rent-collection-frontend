@@ -1,8 +1,9 @@
 
 import { UserRound, Phone, Mail, House as HouseIcon, Layers } from "lucide-react";
 import StatusBadge from "../common/StatusBadge";
+import Button from "../common/Button";
 
-export default function TenantCard({ tenant, house }) {
+export default function TenantCard({ tenant, house, onVacate, onDelete }) {
   return (
     <div className="rounded-xl border bg-white p-5 shadow-sm">
       <div className="mb-4 flex items-center gap-3">
@@ -12,7 +13,7 @@ export default function TenantCard({ tenant, house }) {
 
         <div>
           <h2 className="font-bold">{tenant.full_name}</h2>
-          <StatusBadge status={tenant.status || "active"} />
+          <StatusBadge status={tenant.is_active ? "active" : "inactive"} />
         </div>
       </div>
 
@@ -35,6 +36,23 @@ export default function TenantCard({ tenant, house }) {
         <Layers size={16} />
         {house?.floor || "Floor not specified"}
       </p>
+
+      {(tenant.is_active || onDelete) && (
+        <div className="mt-5 flex justify-end border-t border-slate-100 pt-4">
+          <div className="flex flex-wrap justify-end gap-2">
+            {tenant.is_active && (
+              <Button variant="secondary" onClick={() => onVacate(tenant)}>
+                Mark as Vacated
+              </Button>
+            )}
+            {onDelete && (
+              <Button variant="danger" onClick={() => onDelete(tenant)}>
+                Delete Tenant
+              </Button>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

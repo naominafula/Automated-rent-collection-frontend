@@ -29,7 +29,7 @@ export default function Login() {
       navigate("/");
     } catch (err) {
       setError(
-        err.response?.data?.detail || "Unable to login. Check your details."
+        err.response?.data?.detail || err.message || "Unable to login. Check your details.",
       );
     } finally {
       setLoading(false);

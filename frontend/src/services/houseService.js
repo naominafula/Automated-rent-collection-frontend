@@ -21,6 +21,10 @@ const houseService = {
     const response = await api.patch(`/houses/${id}/floor`, { floor });
     return response.data;
   },
+
+  delete: async (id) => {
+    await api.delete(`/houses/${id}`);
+  },
 };
 
 export default houseService;

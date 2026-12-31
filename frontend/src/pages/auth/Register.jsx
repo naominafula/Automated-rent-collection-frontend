@@ -25,8 +25,12 @@ export default function Register() {
       await authService.register(form);
       navigate("/login");
     } catch (err) {
+      const detail = err.response?.data?.detail;
+      const message = Array.isArray(detail)
+        ? detail.map((item) => `${item.loc?.at(-1) || "Field"}: ${item.msg}`).join("; ")
+        : detail;
       setError(
-        err.response?.data?.detail || "Registration failed."
+        message || err.message || "Registration failed. Check your connection and try again.",
       );
     } finally {
       setLoading(false);
@@ -67,6 +71,7 @@ export default function Register() {
             setForm({ ...form, email: e.target.value })
           }
           className="mb-4 w-full rounded-lg border p-3"
+          autoComplete="email"
           required
         />
 
@@ -78,6 +83,7 @@ export default function Register() {
             setForm({ ...form, phone_number: e.target.value })
           }
           className="mb-4 w-full rounded-lg border p-3"
+          autoComplete="tel"
           required
         />
 
@@ -89,6 +95,9 @@ export default function Register() {
             setForm({ ...form, password: e.target.value })
           }
           className="mb-5 w-full rounded-lg border p-3"
+          minLength={8}
+          maxLength={72}
+          autoComplete="new-password"
           required
         />
 

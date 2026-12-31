@@ -17,6 +17,7 @@ export default function Houses() {
   const [error, setError] = useState("");
   const [editingHouse, setEditingHouse] = useState(null);
   const [editingFloor, setEditingFloor] = useState("");
+  const [deletingHouse, setDeletingHouse] = useState(null);
   const [form, setForm] = useState({ property_id: "", house_number: "", floor: "", monthly_rent: "" });
 
   const loadData = async () => {
@@ -75,6 +76,22 @@ export default function Houses() {
     }
   };
 
+  const deleteHouse = async () => {
+    if (!deletingHouse) return;
+    setSaving(true);
+    setError("");
+    try {
+      await houseService.delete(deletingHouse.id);
+      setDeletingHouse(null);
+      await loadData();
+    } catch (err) {
+      setError(err.response?.data?.detail || "Could not delete house.");
+      setDeletingHouse(null);
+    } finally {
+      setSaving(false);
+    }
+  };
+
   if (loading) return <Loader />;
 
   return (
@@ -104,6 +121,7 @@ export default function Houses() {
               <th className="p-4">Floor</th>
               <th className="p-4">Monthly Rent</th>
               <th className="p-4">Occupancy</th>
+              <th className="p-4">Actions</th>
             </tr>
           </thead>
 
@@ -134,10 +152,21 @@ export default function Houses() {
                     status={house.is_occupied ? "active" : "vacant"}
                   />
                 </td>
+                <td className="p-4">
+                  <button
+                    type="button"
+                    onClick={() => setDeletingHouse(house)}
+                    disabled={house.is_occupied}
+                    title={house.is_occupied ? "Occupied houses cannot be deleted" : "Delete house"}
+                    className="font-medium text-red-600 underline disabled:cursor-not-allowed disabled:text-slate-400 disabled:no-underline"
+                  >
+                    Delete
+                  </button>
+                </td>
               </tr>
             ))}
             {houses.length === 0 && (
-              <tr><td className="p-4 text-slate-500" colSpan="4">No houses added yet.</td></tr>
+              <tr><td className="p-4 text-slate-500" colSpan="5">No houses added yet.</td></tr>
             )}
           </tbody>
         </table>
@@ -223,6 +252,23 @@ export default function Houses() {
             <Button type="submit" disabled={saving}>{saving ? "Saving…" : "Save Floor"}</Button>
           </div>
         </form>
+      </Modal>
+
+      <Modal
+        isOpen={Boolean(deletingHouse)}
+        onClose={() => setDeletingHouse(null)}
+        title="Delete House"
+      >
+        <p className="mb-6 text-slate-600">
+          Delete house <strong>{deletingHouse?.house_number}</strong>? This cannot be undone.
+          Houses with tenant records cannot be deleted.
+        </p>
+        <div className="flex justify-end gap-3">
+          <Button variant="secondary" onClick={() => setDeletingHouse(null)}>Cancel</Button>
+          <Button variant="danger" onClick={deleteHouse} disabled={saving}>
+            {saving ? "Deleting…" : "Delete House"}
+          </Button>
+        </div>
       </Modal>
     </div>
   );

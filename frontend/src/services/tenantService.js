@@ -21,6 +21,15 @@ const tenantService = {
     const response = await api.put(`/tenants/${id}`, data);
     return response.data;
   },
+
+  deactivate: async (id) => {
+    const response = await api.patch(`/tenants/${id}/deactivate`);
+    return response.data;
+  },
+
+  delete: async (id) => {
+    await api.delete(`/tenants/${id}`);
+  },
 };
 
 export default tenantService;
